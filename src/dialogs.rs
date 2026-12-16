@@ -433,6 +433,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
     // The marquee's choice is the session's (`view.select_touching`), so a script can set it
     // too; the command runs once the window is drawn.
     let mut touching = app.s.aids.select_touching;
+    let wayland_pen = app.wayland_pen_seen;
     let to_about = std::mem::take(&mut app.prefs_to_about);
     // Agents in the open window: Let AI agents use this window without the AI-MCP flag (the launcher's
     // switch decides with it), saved in the agent settings once the window is drawn.
@@ -725,7 +726,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                     form_row(ui, LW, tr!("Window"), |ui| {
                         ui.vertical(|ui| {
                             crate::theme::checkbox(ui, &mut p.test_movie_window, text(Type::Body, tr!("Play Test Movie in a window of its own")));
-                            let note = match crate::platform::movie_host(ui.ctx().embed_viewports(), true) {
+                            let note = match crate::platform::movie_host_with_pen(ui.ctx().embed_viewports(), wayland_pen, true) {
                                 crate::platform::MovieHost::Inside(why) => why.note().map(crate::i18n::t),
                                 crate::platform::MovieHost::Window if !crate::platform::window_positions() => Some(tr!("Off: it floats inside the editor. On Wayland the desktop places the window, so it can't open where it was last.")),
                                 crate::platform::MovieHost::Window => Some(tr!("Off: it floats inside the editor. The window opens where it was last.")),

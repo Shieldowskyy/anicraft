@@ -116,6 +116,12 @@ allow = ["IJG"]
 crate = "option-ext"
 allow = ["MPL-2.0"]
 
+# CC0-1.0 is on the Craft licence allowlist (craft-contrib standards/licences.md). `notify` comes in
+# through the shared `craft-libs` file-watching utilities.
+[[licenses.exceptions]]
+crate = "notify"
+allow = ["CC0-1.0"]
+
 [licenses.private]
 # Our own workspace crates are MIT OR Apache-2.0 (checked by `cargo deny` like any other crate).
 ignore = false

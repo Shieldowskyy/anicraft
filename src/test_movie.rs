@@ -252,7 +252,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     if app.test_movie.is_none() {
         return;
     }
-    let asked = match crate::platform::movie_host(ctx.embed_viewports(), app.prefs.test_movie_window) {
+    let asked = match crate::platform::movie_host_with_pen(ctx.embed_viewports(), app.wayland_pen_seen, app.prefs.test_movie_window) {
         crate::platform::MovieHost::Window => own_window(app, ctx),
         crate::platform::MovieHost::Inside(why) => inside(app, ctx, why),
     };

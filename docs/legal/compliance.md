@@ -47,6 +47,8 @@ exceptions in `deny.toml`, and the allowlist itself is unchanged:
   Modifying a symphonia file would make that file's changes MPL-2.0.
 * `jpeg-encoder` 0.6, **(MIT OR Apache-2.0) AND IJG**, through `craft-image-codecs` (JPEG
   export). The IJG licence asks for an acknowledgement, which is in `NOTICE`.
+* `notify` 9.0, **CC0-1.0** (on the Craft licence allowlist in `standards/licences.md`), through
+  the shared `craft-libs` workspace, scoped as an exception in `deny.toml`.
 
 `symphonia-codec-aac` is an AAC decoder, and AAC is a patent-pool codec (section 4). Whether the
 shared libraries make it opt-in, and whether they move to their own permissive decoders, is
@@ -78,6 +80,15 @@ cargo deny check advisories              # RustSec security advisories (needs ne
   `wasm-encoder`/`wast` (Apache-2.0 WITH LLVM-exception). No new licence. Plug-ins are the
   user's own files: AniCraft ships none in the binary; the sample plug-ins are source under
   `examples/plugins` (MIT OR Apache-2.0).
+
+### Pen tablet input on native Wayland, X11, macOS and Windows (2026-12-16)
+
+Desktop builds read drawing-tablet pens through `craft-tablet` (MIT OR Apache-2.0,
+`storytold/craft-libs`, pinned by `rev`) with its `egui` and `wayland` features: Wayland `tablet-v2`
+(`zwp_tablet_manager_v2` via `craft-wayland`) on native Wayland, pure-Rust XInput2 (`x11rb`) on X11
+and Xwayland, an AppKit local event monitor on macOS, and Windows Ink hooks on Windows. All unsafe
+platform calls stay in `craft-libs` (`craft-appkit`, `craft-win32`, `wayland-backend`), keeping
+AniCraft's own workspace `unsafe_code = "forbid"`.
 
 ### Pictures from the system clipboard (2026-11-17, ADR 0108)
 

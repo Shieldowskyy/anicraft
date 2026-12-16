@@ -779,6 +779,8 @@ mod video_import_tests;
 mod parenting_ui_tests;
 #[cfg(test)]
 mod tilt_ui_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod pen_ui_tests;
 #[cfg(test)]
 mod long_stroke_tests;
 mod ink;

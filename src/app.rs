@@ -412,6 +412,16 @@ pub struct App {
     /// The live control port, with `--control` (ADR 0104).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) remote: Option<crate::remote::Remote>,
+    /// The pen tablet reader for the main window (native Wayland tablet v2, XInput2 on
+    /// X11/Xwayland, AppKit on macOS, Windows Ink on Windows). `None` in headless tests.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) tablet: Option<craft_tablet::egui::Tablet>,
+    /// Set by the tablet reader's callback once an actual pen sample arrives this session.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) pen_sample_seen: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Whether a pen has moved over the native Wayland window this session: once one has,
+    /// floating panels and Test Movie stay inside the editor so the pen can reach them.
+    pub wayland_pen_seen: bool,
     pub s: Session,
     pub tool: Tool,
     pub view: StageView,
@@ -841,6 +851,16 @@ impl App {
         if let Some(rs) = cc.wgpu_render_state.as_ref() {
             crate::gpu_watch::watch(&rs.device, &cc.egui_ctx);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let seen = app.pen_sample_seen.clone();
+            let options = craft_tablet::egui::Options::new("anicraft").sink(move |sample| {
+                if sample.is_some() {
+                    seen.store(true, std::sync::atomic::Ordering::Release);
+                }
+            });
+            app.tablet = Some(craft_tablet::egui::Tablet::start(&cc.egui_ctx, cc.winit_window().cloned(), options));
+        }
         app
     }
 
@@ -880,6 +900,11 @@ impl App {
             updates: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             remote: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            tablet: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            pen_sample_seen: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            wayland_pen_seen: false,
             s: session,
             tool: Tool::Select,
             view: StageView { zoom: 1.0, pixels_per_point: None, pan: egui::Vec2::ZERO, fit: true, fitted: None, clip_to_stage: false },
@@ -5178,9 +5203,23 @@ pub(crate) fn open_in_system(path: &std::path::Path) -> Result<(), String> {
 }
 
 impl eframe::App for App {
-    /// Screenshots only: a click where `shot_click` says, pressed and released over two frames
-    /// before they begin, as a person's would be, then a scroll to the end of what it opened.
+    /// Pen input from `craft-tablet` (Wayland tablet v2 pointer moves, buttons and cursor, and
+    /// the frame's pen force on every desktop platform) first; then, for screenshots only, a
+    /// click where `shot_click` says, pressed and released over two frames before they begin, as
+    /// a person's would be, then a scroll to the end of what it opened.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(tablet) = &mut self.tablet {
+            tablet.raw_input_hook(ctx, raw);
+            // On native Wayland, binding tablet v2 stops compositor pointer emulation across all
+            // surfaces of the app's connection while the adapter feeds pointer events to the main
+            // window only. Embed secondary viewports once an actual pen reports a sample, so
+            // mouse-only Wayland users keep separate floating windows.
+            if !self.wayland_pen_seen && tablet.wayland_reader_started() && self.pen_sample_seen.load(std::sync::atomic::Ordering::Acquire) {
+                self.wayland_pen_seen = true;
+                ctx.set_embed_viewports(true);
+            }
+        }
         let Some(at) = self.shot_click.get() else { return };
         // Press, release, then scroll what opened to its end (a menu's last items).
         self.shot_step += 1;

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* **Graphics tablet support on Linux Wayland, X11, macOS and Windows.** Desktop builds now read pen
+  input through `craft-tablet` (`zwp_tablet_manager_v2` on native Wayland with pen cursor, tip
+  contact, barrel buttons and pressure; XInput2 on X11 and Xwayland; AppKit on macOS; Windows Ink on
+  Windows). On native Wayland, floating panels and Test Movie stay inside the editor window once a
+  pen is used so the stylus can operate them, while mouse-only sessions keep separate windows.
 * **Agents in the open window without the launcher.** Preferences › Agents › **Let AI agents
   use this window** (off until you turn it on) lets agents edit the AniCraft window you have open through
   plain `anicraft-cli mcp`, as the launcher's switch does with the suite's `AI-MCP` flag: the

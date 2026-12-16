@@ -56,8 +56,9 @@ Nothing was copied.
    budget. The distance field gives one clean set of loops (outer edges and holes) with
    bounded work.
 
-3. **Pressure.** Pen pressure scales the tip from 10 % (no pressure) to 100 % (full). It comes
-   from egui's touch events (`force`), which winit fills from tablets. A mouse paints at full
+3. **Pressure.** Pen pressure scales the tip from 10 % (no pressure) to 100 % (full). On the
+   desktop it comes from `craft-tablet`'s pen force (Wayland `tablet-v2`, X11/Xwayland XInput2,
+   macOS AppKit, Windows Ink), after any touch force in egui's events. A mouse paints at full
    size. Points carry pressure as an optional third number, clamped to 0..1 (it's a
    measurement, so tablets and arithmetic may stray past the ends).
 

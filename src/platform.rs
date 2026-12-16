@@ -877,6 +877,8 @@ pub enum Inside {
     Chosen,
     /// A web page has one window (ADR 0036).
     WebPage,
+    /// Native Wayland with a tablet pen in use: the pen's pointer input reaches the main window only.
+    WaylandPen,
     /// The windowing layer can't open another window here.
     NoWindows,
 }
@@ -888,6 +890,7 @@ impl Inside {
         match self {
             Inside::Chosen => None,
             Inside::WebPage => Some(tr_noop!("Inside the editor: a web page can't open a window of its own")),
+            Inside::WaylandPen => Some(tr_noop!("Inside the editor: on Wayland a tablet pen works inside the main window only")),
             Inside::NoWindows => Some(tr_noop!("Inside the editor: this system can't open another window for it")),
         }
     }
@@ -899,9 +902,20 @@ pub fn movie_host(embed_viewports: bool, own_window: bool) -> MovieHost {
     movie_host_for(OS, embed_viewports, own_window)
 }
 
+/// Where Test Movie plays when a native Wayland tablet pen may have embedded the app's viewports.
+pub fn movie_host_with_pen(embed_viewports: bool, wayland_pen: bool, own_window: bool) -> MovieHost {
+    movie_host_for_pen(OS, embed_viewports, wayland_pen, own_window)
+}
+
 pub fn movie_host_for(os: Os, embed_viewports: bool, own_window: bool) -> MovieHost {
+    movie_host_for_pen(os, embed_viewports, false, own_window)
+}
+
+pub fn movie_host_for_pen(os: Os, embed_viewports: bool, wayland_pen: bool, own_window: bool) -> MovieHost {
     if os == Os::Web {
         MovieHost::Inside(Inside::WebPage)
+    } else if embed_viewports && wayland_pen {
+        MovieHost::Inside(Inside::WaylandPen)
     } else if embed_viewports {
         MovieHost::Inside(Inside::NoWindows)
     } else if !own_window {
@@ -1571,11 +1585,12 @@ mod tests {
             assert_eq!(movie_host_for(os, false, true), MovieHost::Window, "{os:?}");
             assert_eq!(movie_host_for(os, false, false), MovieHost::Inside(Inside::Chosen));
             assert_eq!(movie_host_for(os, true, true), MovieHost::Inside(Inside::NoWindows));
+            assert_eq!(movie_host_for_pen(os, true, true, true), MovieHost::Inside(Inside::WaylandPen));
         }
         // A web page never has a second window, whatever egui or the preference say.
         assert_eq!(movie_host_for(Os::Web, false, true), MovieHost::Inside(Inside::WebPage));
         assert!(Inside::Chosen.note().is_none(), "the user's own choice needs no explaining");
-        assert!(Inside::WebPage.note().is_some_and(|n| n.contains("web page")) && Inside::NoWindows.note().is_some());
+        assert!(Inside::WebPage.note().is_some_and(|n| n.contains("web page")) && Inside::WaylandPen.note().is_some_and(|n| n.contains("Wayland")) && Inside::NoWindows.note().is_some());
         // eframe embeds viewports where it can't open windows (the web, a headless context).
         assert!(egui::Context::default().embed_viewports());
     }

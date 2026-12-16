@@ -233,14 +233,21 @@ pub fn resize(app: &mut App, larger: bool) {
     }
 }
 
-/// The pen's pressure this frame, when a tablet reports it (egui gives it with touch events).
+/// The pen's pressure this frame, when a tablet or touch device reports it: any touch force in
+/// the frame's events first, otherwise `craft_tablet`'s pen force on the desktop (native
+/// Wayland tablet v2, XInput2 on X11/Xwayland, AppKit on macOS, Windows Ink on Windows).
 pub fn frame_pressure(ctx: &egui::Context) -> Option<f32> {
-    ctx.input(|i| {
+    let touch = ctx.input(|i| {
         i.raw.events.iter().rev().find_map(|e| match e {
             egui::Event::Touch { force: Some(f), .. } if f.is_finite() => Some(f.clamp(0.0, 1.0)),
             _ => None,
         })
-    })
+    });
+    #[cfg(not(target_arch = "wasm32"))]
+    if touch.is_none() {
+        return craft_tablet::egui::pen_force(ctx);
+    }
+    touch
 }
 
 /// The pen's tilt this frame, when the toolkit reports it (ADR 0093). egui 0.36's pointer and
