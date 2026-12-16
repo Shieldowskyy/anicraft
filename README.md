@@ -14,6 +14,10 @@
 
 <h1 align="center">AniCraft</h1>
 
+> [!TIP]
+> **What this fork (`Shieldowskyy/anicraft`) adds:** native **Linux Wayland graphics tablet support** (`zwp_tablet_manager_v2` via `craft-tablet`, plus X11/Xwayland `XInput2`), including pen cursor rendering, tip contact, stylus barrel buttons (`BTN_STYLUS` / `BTN_STYLUS2`), pen pressure (`0..=1`) for Brush and Paint Brush, and dynamic viewport embedding for floating panels and Test Movie when a stylus is active.
+> Prebuilt Linux `x86_64` AppImage test build: **[`v0.3.0-wayland-tablet` release](https://github.com/Shieldowskyy/anicraft/releases/tag/v0.3.0-wayland-tablet)**.
+
 <p align="center">
   <b>2D vector animation studio; an open-source, clean-room reimplementation of Adobe Animate, rebuilt in pure Rust.</b>
 </p>
@@ -133,7 +137,7 @@ The sample animation, exported as an animated GIF by AniCraft's own renderer fro
 
 ### Stage and drawing tools
 * **Selection & Subselection**: select, move, nudge with arrow keys, anchor and Bézier handle editing on paths (`Subselection (A)`), add and delete points.
-* **Vector drawing**: Pen (`P`) with smooth handles and corner conversion, Pencil (`Shift+Y`) with Schneider curve fitting and smoothing, Rectangle (with corner radii), Oval, PolyStar, Line and Text (`T`).
+* **Vector drawing**: Brush (`B`) and Paint Brush (`Y`) with pen pressure and brush presets (native Linux Wayland `tablet-v2`, X11/Xwayland, macOS and Windows), Pen (`P`) with smooth handles and corner conversion, Pencil (`Shift+Y`) with Schneider curve fitting and smoothing, Rectangle (with corner radii), Oval, PolyStar, Line and Text (`T`).
 * **Merge drawing**: shapes on a layer cut and join each other as in Animate (fills replace or join, lines split where they cross), with click-a-segment selection, double-click for connected parts, and Object Drawing (`J`) to keep shapes separate.
 * **Free Transform (`Q`)**: interactive scaling, corner/edge handles with proportional Shift and centre Alt modifiers, and rotation with 15° snapping.
 * **Fills and strokes**: Paint Bucket (`K`) with gap closing, Ink Bottle (`S`), solid colours, linear/radial gradients, bitmap fills and stroke styling.
